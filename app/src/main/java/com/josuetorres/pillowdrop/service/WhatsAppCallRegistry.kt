@@ -101,8 +101,10 @@ object WhatsAppCallRegistry {
         }
 
         val hangUpTrigger = findHangUpTrigger(notification)
-        val looksLikeCall = category == Notification.CATEGORY_CALL ||
-            (isOngoing && hangUpTrigger != null)
+        // Only an ongoing notification counts as a live call: missed-call and ringing
+        // notifications (also CATEGORY_CALL) must not arm the timer.
+        val looksLikeCall = isOngoing &&
+            (category == Notification.CATEGORY_CALL || hangUpTrigger != null)
 
         if (!looksLikeCall) return null
 
