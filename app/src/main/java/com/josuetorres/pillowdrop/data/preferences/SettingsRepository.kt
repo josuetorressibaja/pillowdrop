@@ -60,7 +60,7 @@ class SettingsRepository(private val context: Context) {
         }.getOrDefault(TimerMode.DURATION)
 
         ShutdownSettings(
-            contactKeyword = prefs[Keys.CONTACT_KEYWORD] ?: "muñequita",
+            contactKeyword = prefs[Keys.CONTACT_KEYWORD] ?: "",
             matchAnyWhatsAppCall = prefs[Keys.MATCH_ANY_CALL] ?: false,
             timerMode = mode,
             defaultDurationMinutes = prefs[Keys.DEFAULT_DURATION_MIN] ?: 45,

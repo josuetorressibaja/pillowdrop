@@ -68,7 +68,7 @@ fun TimerScreen(
     onUpdateSettings: ((ShutdownSettings) -> ShutdownSettings) -> Unit
 ) {
     val settings = state.settings
-    var sampleContact by remember { mutableStateOf("Mi Muñequita ❤️") }
+    var sampleContact by remember { mutableStateOf("Álex 🌙") }
 
     Column(
         modifier = Modifier
@@ -292,7 +292,7 @@ fun TimerScreen(
                     value = settings.contactKeyword,
                     onValueChange = { kw -> onUpdateSettings { it.copy(contactKeyword = kw) } },
                     enabled = !settings.matchAnyWhatsAppCall,
-                    label = { Text("Palabra clave (ej. muñequita)") },
+                    label = { Text("Palabra clave (ej. alex)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )

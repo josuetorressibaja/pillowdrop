@@ -6,7 +6,7 @@ enum class TimerMode {
 }
 
 data class ShutdownSettings(
-    val contactKeyword: String = "muñequita",
+    val contactKeyword: String = "",
     val matchAnyWhatsAppCall: Boolean = false,
     val timerMode: TimerMode = TimerMode.DURATION,
     val defaultDurationMinutes: Int = 45,

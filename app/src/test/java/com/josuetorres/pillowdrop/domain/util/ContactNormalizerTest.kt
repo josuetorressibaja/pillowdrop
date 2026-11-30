@@ -9,31 +9,49 @@ class ContactNormalizerTest {
 
     @Test
     fun `normalizes accents emojis and casing`() {
-        assertEquals("mi munequita", ContactNormalizer.normalize("Mi Muñequita ❤️"))
-        assertEquals("amorcito lindo", ContactNormalizer.normalize("  ¡Amorcito   Lindo! ✨🌙 "))
+        assertEquals("alex", ContactNormalizer.normalize("Álex 🌙"))
+        assertEquals("buenas noches", ContactNormalizer.normalize("  ¡Buenas   Noches! ✨🌙 "))
     }
 
     @Test
-    fun `matches girlfriend contact across accents and emojis`() {
+    fun `matches a saved contact across accents and emojis`() {
         assertTrue(
             ContactNormalizer.matchesWhitelist(
-                notificationTitle = "Mi Muñequita ❤️",
-                keyword = "muñequita",
+                notificationTitle = "Álex 🌙",
+                keyword = "álex",
                 matchAnyWhatsAppCall = false
             )
         )
         assertTrue(
             ContactNormalizer.matchesWhitelist(
-                notificationTitle = "Mi Muñequita ❤️",
-                keyword = "MUNEQUITA",
+                notificationTitle = "Álex 🌙",
+                keyword = "ALEX",
                 matchAnyWhatsAppCall = false
             )
         )
         assertFalse(
             ContactNormalizer.matchesWhitelist(
                 notificationTitle = "Grupo Trabajo UCR",
-                keyword = "muñequita",
+                keyword = "alex",
                 matchAnyWhatsAppCall = false
+            )
+        )
+    }
+
+    @Test
+    fun `blank keyword never matches unless any call is allowed`() {
+        assertFalse(
+            ContactNormalizer.matchesWhitelist(
+                notificationTitle = "Álex 🌙",
+                keyword = "",
+                matchAnyWhatsAppCall = false
+            )
+        )
+        assertTrue(
+            ContactNormalizer.matchesWhitelist(
+                notificationTitle = "Álex 🌙",
+                keyword = "",
+                matchAnyWhatsAppCall = true
             )
         )
     }

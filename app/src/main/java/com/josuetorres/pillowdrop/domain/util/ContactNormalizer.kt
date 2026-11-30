@@ -36,7 +36,7 @@ object ContactNormalizer {
     /**
      * Normalizes contact names or button labels by decomposing accents (ñ -> n, á -> a),
      * stripping emojis/punctuation, collapsing whitespace, and lowercasing.
-     * Example: "Mi Muñequita ❤️" -> "mi munequita"
+     * Example: "Álex 🌙" -> "alex"
      */
     fun normalize(raw: String?): String {
         if (raw.isNullOrBlank()) return ""
