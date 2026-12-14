@@ -42,39 +42,39 @@ It uses no root and no Accessibility clicking: a `NotificationListenerService` r
 
 ```text
 pillowdrop/
-├── LICENSE                               # MIT License
-├── build.gradle.kts                      # Plugin versions for the whole build
-├── settings.gradle.kts                   # Repositories and the :app module
-├── gradle/libs.versions.toml             # Version catalog (AGP, Kotlin, Compose BOM, DataStore, coroutines)
-├── .github/workflows/android-ci.yml      # CI: runs the unit tests and assembles the debug APK
+├── LICENSE                                      # MIT License
+├── build.gradle.kts                             # Plugin versions for the whole build
+├── settings.gradle.kts                          # Repositories and the :app module
+├── gradle/libs.versions.toml                    # Version catalog (AGP, Kotlin, Compose BOM, DataStore, coroutines)
+├── .github/workflows/android-ci.yml             # CI: runs the unit tests and assembles the debug APK
 └── app/src/
     ├── main/java/com/josuetorres/pillowdrop/
-    │   ├── MainActivity.kt               # Edge-to-edge entry point
+    │   ├── MainActivity.kt                      # Edge-to-edge entry point
     │   ├── domain/
-    │   │   ├── action/                   # CallController and ShutdownAction interfaces
-    │   │   ├── model/                    # ShutdownSettings, ActiveTimerState, TimerMode
-    │   │   └── util/                     # ContactNormalizer and TimeWindowCalculator (pure Kotlin)
+    │   │   ├── action/                          # CallController and ShutdownAction interfaces
+    │   │   ├── model/                           # ShutdownSettings, ActiveTimerState, TimerMode
+    │   │   └── util/                            # ContactNormalizer and TimeWindowCalculator (pure Kotlin)
     │   ├── data/
-    │   │   ├── apps/                     # InstalledAppsRepository and ProtectedAppsPolicy
-    │   │   ├── diagnostics/              # DiagnosticLogStore ring buffer
-    │   │   └── preferences/              # DataStore settings repository
+    │   │   ├── apps/                            # InstalledAppsRepository and ProtectedAppsPolicy
+    │   │   ├── diagnostics/                     # DiagnosticLogStore ring buffer
+    │   │   └── preferences/                     # DataStore settings repository
     │   ├── service/
-    │   │   ├── PillowDropNotificationService.kt  # Call listener and battery guard
-    │   │   ├── WhatsAppCallRegistry.kt           # Call detection and hang-up trigger lookup
-    │   │   ├── WhatsAppCallHandler.kt            # Fires the hang-up PendingIntent
-    │   │   ├── BackgroundAppCloser.kt            # killBackgroundProcesses on selected apps
-    │   │   ├── ShutdownCoordinator.kt            # Hang up, retry, settle, close apps
-    │   │   ├── ShutdownScheduler.kt              # Exact alarms, snooze and cancel
-    │   │   ├── ShutdownAlarmReceiver.kt          # Warning, execute, snooze and cancel actions
-    │   │   ├── NotificationHelper.kt             # Timer, warning and summary notifications
-    │   │   ├── PermissionChecker.kt              # Permission status for the dashboard
-    │   │   └── BootReceiver.kt                   # Re-arms the timer after a reboot
+    │   │   ├── PillowDropNotificationService.kt # Call listener and battery guard
+    │   │   ├── WhatsAppCallRegistry.kt          # Call detection and hang-up trigger lookup
+    │   │   ├── WhatsAppCallHandler.kt           # Fires the hang-up PendingIntent
+    │   │   ├── BackgroundAppCloser.kt           # killBackgroundProcesses on selected apps
+    │   │   ├── ShutdownCoordinator.kt           # Hang up, retry, settle, close apps
+    │   │   ├── ShutdownScheduler.kt             # Exact alarms, snooze and cancel
+    │   │   ├── ShutdownAlarmReceiver.kt         # Warning, execute, snooze and cancel actions
+    │   │   ├── NotificationHelper.kt            # Timer, warning and summary notifications
+    │   │   ├── PermissionChecker.kt             # Permission status for the dashboard
+    │   │   └── BootReceiver.kt                  # Re-arms the timer after a reboot
     │   └── ui/
-    │       ├── screens/                  # Timer, AppsSelector, Permissions and SpikeLab screens
-    │       ├── theme/                    # Dark Material 3 theme for dark bedrooms
+    │       ├── screens/                         # Timer, AppsSelector, Permissions and SpikeLab screens
+    │       ├── theme/                           # Dark Material 3 theme for dark bedrooms
     │       ├── MainViewModel.kt
-    │       └── PillowDropApp.kt          # Navigation shell
-    └── test/java/com/josuetorres/pillowdrop/  # Unit tests for the pure Kotlin logic
+    │       └── PillowDropApp.kt                 # Navigation shell
+    └── test/java/com/josuetorres/pillowdrop/    # Unit tests for the pure Kotlin logic
 ```
 
 ---
