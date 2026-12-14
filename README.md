@@ -1,6 +1,6 @@
 # PillowDrop
 
-[![Android CI](https://github.com/josuetorres27/pillowdrop/actions/workflows/android-ci.yml/badge.svg)](https://github.com/josuetorres27/pillowdrop/actions/workflows/android-ci.yml)
+[![Android CI](https://github.com/josuetorressibaja/pillowdrop/actions/workflows/android-ci.yml/badge.svg)](https://github.com/josuetorressibaja/pillowdrop/actions/workflows/android-ci.yml)
 [![Language](https://img.shields.io/badge/Language-Kotlin%202.0-7f52ff?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%7C%20Material%203-4285f4?style=flat-square&logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
 [![Android](https://img.shields.io/badge/Android-10%2B%20(API%2029--35)-3ddc84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
@@ -90,7 +90,7 @@ pillowdrop/
 ### Build
 
 ```bash
-git clone https://github.com/josuetorres27/pillowdrop.git
+git clone https://github.com/josuetorressibaja/pillowdrop.git
 cd pillowdrop
 ```
 
@@ -134,4 +134,4 @@ This project is licensed under the [MIT License](LICENSE).
 
 ---
 
-Created by **Josue Torres Sibaja** · [Portfolio](https://josuetorressibaja.com/) · [LinkedIn](https://www.linkedin.com/in/josue-torres-sibaja/) · [Email](mailto:dev.josue.torres@gmail.com)
+Created by **Josue Torres Sibaja** · [Portfolio](https://josuetorressibaja.com/) · [LinkedIn](https://www.linkedin.com/in/josuetorressibaja/) · [Email](mailto:dev.josue.torres@gmail.com)
