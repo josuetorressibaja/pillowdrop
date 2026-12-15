@@ -6,6 +6,7 @@ import com.josuetorres.pillowdrop.data.diagnostics.LogLevel
 import com.josuetorres.pillowdrop.data.preferences.SettingsRepository
 import com.josuetorres.pillowdrop.domain.action.ShutdownStepReport
 import com.josuetorres.pillowdrop.domain.model.ShutdownSettings
+import com.josuetorres.pillowdrop.domain.util.WakeAlarmPolicy
 import kotlinx.coroutines.delay
 
 class ShutdownCoordinator(
@@ -23,7 +24,10 @@ class ShutdownCoordinator(
         const val RETRY_LABEL_PREFIX = "Reintento"
     }
 
-    suspend fun executeRoutine(triggerReason: String): List<ShutdownStepReport> {
+    suspend fun executeRoutine(
+        triggerReason: String,
+        triggeredByLowBattery: Boolean = false
+    ): List<ShutdownStepReport> {
         val settings = settingsRepository.getSettingsSnapshot()
         val timerBefore = settingsRepository.getActiveTimerSnapshot()
         val reports = mutableListOf<ShutdownStepReport>()
@@ -60,6 +64,14 @@ class ShutdownCoordinator(
 
         val retryScheduled = hangUpFailed && scheduleDelayedRetryIfAllowed(timerBefore.label, timerBefore.autoStartedFromCall)
 
+        // Optional wake-up alarm after the routine. When a retry is pending the routine will run
+        // again, and that run schedules the alarm instead.
+        val wakeAlarmAt: Long? = if (!retryScheduled && WakeAlarmPolicy.shouldSchedule(settings, triggeredByLowBattery)) {
+            ShutdownScheduler(context, settingsRepository).scheduleWakeAlarm(settings.wakeAlarmDelayMinutes)
+        } else {
+            null
+        }
+
         if (hangUpFailed) {
             NotificationHelper.triggerGentleWarningVibration(context)
             val extra = if (retryScheduled) {
@@ -67,10 +79,10 @@ class ShutdownCoordinator(
             } else {
                 " No se reintentará más: revisa la llamada."
             }
-            NotificationHelper.showSummaryNotification(context, "⚠ No se pudo colgar. $summary$extra")
+            NotificationHelper.showSummaryNotification(context, "⚠ No se pudo colgar. $summary$extra", wakeAlarmAt)
             DiagnosticLogStore.log("Coordinator", "Fallo al colgar. $summary$extra", LogLevel.ERROR)
         } else {
-            NotificationHelper.showSummaryNotification(context, summary)
+            NotificationHelper.showSummaryNotification(context, summary, wakeAlarmAt)
             DiagnosticLogStore.log("Coordinator", "Resumen: $summary", LogLevel.SUCCESS)
         }
 

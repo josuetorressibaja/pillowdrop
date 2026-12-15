@@ -1,6 +1,7 @@
 package com.josuetorres.pillowdrop.service
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -26,6 +27,9 @@ object NotificationHelper {
 
     const val NOTIFICATION_ID_TIMER = 1001
     const val NOTIFICATION_ID_SUMMARY = 1002
+    const val NOTIFICATION_ID_WAKE = 1003
+
+    private const val CHANNEL_WAKE = "pillowdrop_wake_alarm"
 
     private val clockFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
@@ -51,9 +55,58 @@ object NotificationHelper {
             setSound(null, null) // Never play audio that could leak into the call microphone
         }
 
+        val wakeChannel = NotificationChannel(
+            CHANNEL_WAKE,
+            "Alarma de despertar",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Suena después de la rutina nocturna si activaste la alarma de despertar."
+            setSound(null, null) // WakeAlarmService plays the alarm itself on the alarm stream
+            enableVibration(false)
+        }
+
         nm.createNotificationChannel(statusChannel)
         nm.createNotificationChannel(warningChannel)
+        nm.createNotificationChannel(wakeChannel)
     }
+
+    fun buildWakeAlarmNotification(context: Context): Notification {
+        ensureChannels(context)
+
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: Intent().setPackage(context.packageName)
+        val openAppIntent = PendingIntent.getActivity(
+            context,
+            14,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        return NotificationCompat.Builder(context, CHANNEL_WAKE)
+            .setSmallIcon(R.drawable.ic_notification_moon)
+            .setContentTitle("PillowDrop: ¡Despierta!")
+            .setContentText("Tu rutina nocturna ya se ejecutó. Detén o pospón la alarma.")
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(openAppIntent)
+            .addAction(0, "Detener", wakeServiceIntent(context, 31, WakeAlarmService.ACTION_STOP))
+            .addAction(
+                0,
+                "Posponer ${WakeAlarmService.SNOOZE_MINUTES} min",
+                wakeServiceIntent(context, 32, WakeAlarmService.ACTION_SNOOZE)
+            )
+            .build()
+    }
+
+    private fun wakeServiceIntent(context: Context, requestCode: Int, action: String): PendingIntent =
+        PendingIntent.getService(
+            context,
+            requestCode,
+            Intent(context, WakeAlarmService::class.java).setAction(action),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
     fun showActiveTimerNotification(
         context: Context,
@@ -130,7 +183,11 @@ object NotificationHelper {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID_TIMER)
     }
 
-    fun showSummaryNotification(context: Context, summaryText: String) {
+    fun showSummaryNotification(
+        context: Context,
+        summaryText: String,
+        wakeAlarmAtMillis: Long? = null
+    ) {
         if (!canPostNotifications(context)) return
         ensureChannels(context)
 
@@ -144,7 +201,7 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_STATUS)
+        val builder = NotificationCompat.Builder(context, CHANNEL_STATUS)
             .setSmallIcon(R.drawable.ic_notification_moon)
             .setContentTitle("PillowDrop ejecutó tu rutina nocturna")
             .setContentText(summaryText)
@@ -152,7 +209,17 @@ object NotificationHelper {
             .setAutoCancel(true)
             .setSilent(true)
             .setContentIntent(openAppIntent)
-            .build()
+
+        if (wakeAlarmAtMillis != null) {
+            val at = Instant.ofEpochMilli(wakeAlarmAtMillis).atZone(ZoneId.systemDefault()).format(clockFormatter)
+            builder.addAction(
+                0,
+                "Cancelar alarma ($at)",
+                wakeServiceIntent(context, 33, WakeAlarmService.ACTION_CANCEL_PENDING)
+            )
+        }
+
+        val notification = builder.build()
 
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_SUMMARY, notification)
     }

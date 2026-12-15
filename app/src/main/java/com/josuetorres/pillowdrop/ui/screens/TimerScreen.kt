@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -404,6 +405,62 @@ fun TimerScreen(
                     checked = settings.warningVibrationEnabled,
                     onCheckedChange = { v -> onUpdateSettings { it.copy(warningVibrationEnabled = v) } }
                 )
+            }
+        }
+
+        // Optional wake-up alarm after the shutdown routine
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Alarm, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Alarma de despertar",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                SettingToggleRow(
+                    title = "Despertarme después de la rutina",
+                    subtitle = "Suena en el canal de alarma, con volumen creciente, aunque el teléfono esté en silencio.",
+                    checked = settings.wakeAlarmEnabled,
+                    onCheckedChange = { v -> onUpdateSettings { it.copy(wakeAlarmEnabled = v) } }
+                )
+
+                if (settings.wakeAlarmEnabled) {
+                    Text(
+                        text = "¿Cuánto después de terminar la rutina?",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(0 to "Al terminar", 5 to "+5 min", 15 to "+15 min", 30 to "+30 min")
+                            .forEach { (mins, label) ->
+                                FilterChip(
+                                    selected = settings.wakeAlarmDelayMinutes == mins,
+                                    onClick = { onUpdateSettings { it.copy(wakeAlarmDelayMinutes = mins) } },
+                                    label = { Text(label) }
+                                )
+                            }
+                    }
+
+                    SettingToggleRow(
+                        title = "Solo si fue por batería baja",
+                        subtitle = "Así el temporizador normal no te despierta, pero la guardia de batería sí.",
+                        checked = settings.wakeAlarmOnlyOnLowBattery,
+                        onCheckedChange = { v -> onUpdateSettings { it.copy(wakeAlarmOnlyOnLowBattery = v) } }
+                    )
+                }
             }
         }
     }

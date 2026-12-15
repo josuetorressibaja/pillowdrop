@@ -19,10 +19,11 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 val repo = SettingsRepository(appContext)
+                val scheduler = ShutdownScheduler(appContext, repo)
+                val now = System.currentTimeMillis()
+
                 val activeTimer = repo.getActiveTimerSnapshot()
                 if (activeTimer.isActive) {
-                    val now = System.currentTimeMillis()
-                    val scheduler = ShutdownScheduler(appContext, repo)
                     if (activeTimer.triggerEpochMillis > now + 5_000L) {
                         scheduler.scheduleExactTimestamp(
                             triggerEpochMillis = activeTimer.triggerEpochMillis,
@@ -32,6 +33,14 @@ class BootReceiver : BroadcastReceiver() {
                     } else {
                         repo.clearActiveTimer()
                     }
+                }
+
+                // Alarms do not survive a reboot: re-arm a pending wake-up alarm that is still ahead.
+                val wakeAlarmAt = repo.getWakeAlarmAtMillis()
+                if (wakeAlarmAt > now + 2_000L) {
+                    scheduler.armWakeAlarm(wakeAlarmAt)
+                } else if (wakeAlarmAt > 0L) {
+                    repo.setWakeAlarmAtMillis(0L)
                 }
             } finally {
                 pendingResult.finish()

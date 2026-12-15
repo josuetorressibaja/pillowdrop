@@ -4,7 +4,7 @@
 [![Language](https://img.shields.io/badge/Language-Kotlin%202.0-7f52ff?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%7C%20Material%203-4285f4?style=flat-square&logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
 [![Android](https://img.shields.io/badge/Android-10%2B%20(API%2029--35)-3ddc84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
-[![Tests](https://img.shields.io/badge/Tests-9%20Passing-brightgreen?style=flat-square)](#testing)
+[![Tests](https://img.shields.io/badge/Tests-13%20Passing-brightgreen?style=flat-square)](#testing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](https://opensource.org/licenses/MIT)
 
 A nighttime shutdown routine for Android, built and tested for the Samsung Galaxy S25 (One UI). It hangs up a WhatsApp call and closes the apps you chose at a set duration, at a set hour or when the battery runs low, so you do not wake up to a dead, overheated phone after falling asleep on a call or with dozens of apps left open.
@@ -24,6 +24,7 @@ It uses no root and no Accessibility clicking: a `NotificationListenerService` r
 - **Gentle warning and snooze:** Two minutes before the hang-up the phone vibrates (no sound that could leak into the call), and the notification offers `+30 min` and `Cancel`.
 - **Hang-up retries:** If the hang-up action fails, the app retries three times, vibrates, shows a failure notification and re-arms one follow-up timer five minutes later.
 - **App closer:** Optionally closes background processes of the apps you select, or of every non-protected app, after the call ends. Alarm and clock apps, the dialer, system UI, launchers, keyboards and PillowDrop itself are always protected.
+- **Optional wake-up alarm:** After the routine (hang-up and app closer) the phone can ring an alarm, either right away or 5, 15 or 30 minutes later, optionally only when the routine was triggered by low battery. It plays the default alarm sound on the alarm stream (audible in silent mode, allowed through Do Not Disturb) with rising volume and vibration, offers `Stop` and `Snooze 10 min`, and stops by itself after 10 minutes. The pending alarm can be cancelled from the summary notification and survives a reboot.
 - **Permission dashboard:** Live status and one-tap links for notification access, notifications, exact alarms and the One UI battery optimization exemption.
 - **Spike Lab:** An in-app log of `StatusBarNotification` metadata with controls to hang up now or in 60 seconds, to verify the behavior on the locked screen.
 
@@ -66,9 +67,11 @@ pillowdrop/
     │   │   ├── ShutdownCoordinator.kt           # Hang up, retry, settle, close apps
     │   │   ├── ShutdownScheduler.kt             # Exact alarms, snooze and cancel
     │   │   ├── ShutdownAlarmReceiver.kt         # Warning, execute, snooze and cancel actions
+    │   │   ├── WakeAlarmReceiver.kt             # Receives the wake-up alarm (setAlarmClock)
+    │   │   ├── WakeAlarmService.kt              # Rings the alarm: sound, vibration, stop and snooze
     │   │   ├── NotificationHelper.kt            # Timer, warning and summary notifications
     │   │   ├── PermissionChecker.kt             # Permission status for the dashboard
-    │   │   └── BootReceiver.kt                  # Re-arms the timer after a reboot
+    │   │   └── BootReceiver.kt                  # Re-arms the timer and the wake-up alarm after a reboot
     │   └── ui/
     │       ├── screens/                         # Timer, AppsSelector, Permissions and SpikeLab screens
     │       ├── theme/                           # Dark Material 3 theme for dark bedrooms
@@ -122,7 +125,8 @@ gradle testDebugUnitTest
 | **Contact matching** | `domain/util/ContactNormalizerTest.kt` | 4 | Accent, emoji and casing normalization, whitelist matching, blank keywords and bilingual hang-up button labels without false positives. |
 | **Night window** | `domain/util/TimeWindowCalculatorTest.kt` | 3 | Night windows that cross midnight, the next target hour and countdown formatting. |
 | **Protected apps** | `data/apps/ProtectedAppsPolicyTest.kt` | 2 | Alarm, clock, system, launcher and own packages stay protected, regular apps do not. |
-| **Total** | **3 suites** | **9** | **All passing** |
+| **Wake-up alarm** | `domain/util/WakeAlarmPolicyTest.kt` | 4 | Off by default, rings after any trigger when enabled, low-battery-only mode, trigger time with delay and minimum lead. |
+| **Total** | **4 suites** | **13** | **All passing** |
 
 GitHub Actions runs the tests and assembles the debug APK on every push and pull request.
 

@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Optional wake-up alarm after the routine: a media-playback foreground service rings it -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
     <!-- Optional Nighttime App Closer ("Nuke" background processes) -->
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
 
@@ -58,7 +62,17 @@
             android:name=".service.ShutdownAlarmReceiver"
             android:exported="false" />
 
-        <!-- Re-arms active timer across device reboots -->
+        <!-- Optional wake-up alarm: AlarmManager.setAlarmClock target and the service that rings it -->
+        <receiver
+            android:name=".service.WakeAlarmReceiver"
+            android:exported="false" />
+
+        <service
+            android:name=".service.WakeAlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Re-arms active timer and pending wake-up alarm across device reboots -->
         <receiver
             android:name=".service.BootReceiver"
             android:enabled="true"
