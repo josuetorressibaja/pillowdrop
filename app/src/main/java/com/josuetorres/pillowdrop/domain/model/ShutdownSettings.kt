@@ -25,7 +25,10 @@ data class ShutdownSettings(
     val warningVibrationEnabled: Boolean = true,
     val nukeAppsEnabled: Boolean = false,
     val nukeAllNonProtected: Boolean = false,
-    val selectedPackagesToClose: Set<String> = emptySet()
+    val selectedPackagesToClose: Set<String> = emptySet(),
+    val wakeAlarmEnabled: Boolean = false,
+    val wakeAlarmDelayMinutes: Int = 0,
+    val wakeAlarmOnlyOnLowBattery: Boolean = false
 )
 
 data class ActiveTimerState(

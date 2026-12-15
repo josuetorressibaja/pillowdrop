@@ -75,7 +75,7 @@ class PillowDropNotificationService : NotificationListenerService() {
                         level = LogLevel.WARN
                     )
                     ShutdownCoordinator(applicationContext, settingsRepository)
-                        .executeRoutine("Guardia de batería ($batteryPct%)")
+                        .executeRoutine("Guardia de batería ($batteryPct%)", triggeredByLowBattery = true)
                 }
             }
         }

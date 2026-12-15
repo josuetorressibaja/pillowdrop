@@ -44,6 +44,10 @@ class SettingsRepository(private val context: Context) {
         val NUKE_APPS_ENABLED = booleanPreferencesKey("nuke_apps_enabled")
         val NUKE_ALL_NON_PROTECTED = booleanPreferencesKey("nuke_all_non_protected")
         val SELECTED_PACKAGES = stringSetPreferencesKey("selected_packages_to_close")
+        val WAKE_ALARM_ENABLED = booleanPreferencesKey("wake_alarm_enabled")
+        val WAKE_ALARM_DELAY_MIN = intPreferencesKey("wake_alarm_delay_minutes")
+        val WAKE_ALARM_ONLY_LOW_BATTERY = booleanPreferencesKey("wake_alarm_only_low_battery")
+        val WAKE_ALARM_AT_MS = longPreferencesKey("wake_alarm_at_epoch_ms")
 
         val TIMER_ACTIVE = booleanPreferencesKey("timer_is_active")
         val TIMER_TRIGGER_MS = longPreferencesKey("timer_trigger_epoch_ms")
@@ -79,7 +83,10 @@ class SettingsRepository(private val context: Context) {
             warningVibrationEnabled = prefs[Keys.WARNING_VIBRATION_ENABLED] ?: true,
             nukeAppsEnabled = prefs[Keys.NUKE_APPS_ENABLED] ?: false,
             nukeAllNonProtected = prefs[Keys.NUKE_ALL_NON_PROTECTED] ?: false,
-            selectedPackagesToClose = prefs[Keys.SELECTED_PACKAGES] ?: emptySet()
+            selectedPackagesToClose = prefs[Keys.SELECTED_PACKAGES] ?: emptySet(),
+            wakeAlarmEnabled = prefs[Keys.WAKE_ALARM_ENABLED] ?: false,
+            wakeAlarmDelayMinutes = prefs[Keys.WAKE_ALARM_DELAY_MIN] ?: 0,
+            wakeAlarmOnlyOnLowBattery = prefs[Keys.WAKE_ALARM_ONLY_LOW_BATTERY] ?: false
         )
     }
 
@@ -122,6 +129,23 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.NUKE_APPS_ENABLED] = updated.nukeAppsEnabled
             prefs[Keys.NUKE_ALL_NON_PROTECTED] = updated.nukeAllNonProtected
             prefs[Keys.SELECTED_PACKAGES] = updated.selectedPackagesToClose
+            prefs[Keys.WAKE_ALARM_ENABLED] = updated.wakeAlarmEnabled
+            prefs[Keys.WAKE_ALARM_DELAY_MIN] = updated.wakeAlarmDelayMinutes
+            prefs[Keys.WAKE_ALARM_ONLY_LOW_BATTERY] = updated.wakeAlarmOnlyOnLowBattery
+        }
+    }
+
+    /** Epoch millis of the pending wake-up alarm, or 0 when none is scheduled. */
+    suspend fun getWakeAlarmAtMillis(): Long =
+        context.pillowDropDataStore.data.first()[Keys.WAKE_ALARM_AT_MS] ?: 0L
+
+    suspend fun setWakeAlarmAtMillis(epochMillis: Long) {
+        context.pillowDropDataStore.edit { prefs ->
+            if (epochMillis > 0L) {
+                prefs[Keys.WAKE_ALARM_AT_MS] = epochMillis
+            } else {
+                prefs.remove(Keys.WAKE_ALARM_AT_MS)
+            }
         }
     }
 

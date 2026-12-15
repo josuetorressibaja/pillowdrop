@@ -5,11 +5,13 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.josuetorres.pillowdrop.MainActivity
 import com.josuetorres.pillowdrop.data.diagnostics.DiagnosticLogStore
 import com.josuetorres.pillowdrop.data.diagnostics.LogLevel
 import com.josuetorres.pillowdrop.data.preferences.SettingsRepository
 import com.josuetorres.pillowdrop.domain.model.ActiveTimerState
 import com.josuetorres.pillowdrop.domain.util.TimeWindowCalculator
+import com.josuetorres.pillowdrop.domain.util.WakeAlarmPolicy
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -22,6 +24,8 @@ class ShutdownScheduler(
     companion object {
         private const val REQ_WARNING = 2001
         private const val REQ_EXECUTE = 2002
+        private const val REQ_WAKE = 2003
+        private const val REQ_WAKE_SHOW = 2004
         private const val TWO_MINUTES_MS = 2 * 60 * 1000L
         private const val SNOOZE_30_MIN_MS = 30 * 60 * 1000L
     }
@@ -137,6 +141,56 @@ class ShutdownScheduler(
         NotificationHelper.dismissActiveTimerNotification(context)
         DiagnosticLogStore.log("Scheduler", "Temporizador cancelado ($reason).", LogLevel.INFO)
     }
+
+    /**
+     * Schedules the optional wake-up alarm [delayMinutes] from now and remembers it so it can be
+     * re-armed after a reboot. Uses setAlarmClock: it fires on time through Doze and needs no
+     * exact-alarm permission. Returns the trigger time in epoch millis.
+     */
+    suspend fun scheduleWakeAlarm(delayMinutes: Int): Long {
+        val triggerAt = WakeAlarmPolicy.triggerAtMillis(System.currentTimeMillis(), delayMinutes)
+        armWakeAlarm(triggerAt)
+        settingsRepository.setWakeAlarmAtMillis(triggerAt)
+        val at = Instant.ofEpochMilli(triggerAt).atZone(ZoneId.systemDefault()).toLocalTime().withNano(0)
+        DiagnosticLogStore.log(
+            tag = "Scheduler",
+            message = "Alarma de despertar programada para las $at.",
+            level = LogLevel.INFO
+        )
+        return triggerAt
+    }
+
+    /** Only sets the system alarm (used on its own after a reboot). */
+    fun armWakeAlarm(triggerAtMillis: Long) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val showAppIntent = PendingIntent.getActivity(
+            context,
+            REQ_WAKE_SHOW,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        alarmManager.setAlarmClock(
+            AlarmManager.AlarmClockInfo(triggerAtMillis, showAppIntent),
+            buildWakePendingIntent()
+        )
+    }
+
+    suspend fun cancelWakeAlarm(reason: String) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarmManager.cancel(buildWakePendingIntent())
+        settingsRepository.setWakeAlarmAtMillis(0L)
+        DiagnosticLogStore.log("Scheduler", "Alarma de despertar cancelada ($reason).", LogLevel.INFO)
+    }
+
+    private fun buildWakePendingIntent(): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            REQ_WAKE,
+            Intent(context, WakeAlarmReceiver::class.java).apply {
+                action = WakeAlarmReceiver.ACTION_RING
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
     private fun cancelPendingAlarmsOnly(alarmManager: AlarmManager) {
         alarmManager.cancel(buildWarningPendingIntent())
